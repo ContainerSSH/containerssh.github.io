@@ -139,6 +139,7 @@ This page contains all message codes logged by ContainerSSH. Some of these are e
 |-------------------|-------------|
 | `KUBERNETES_CLOSE_OUTPUT_FAILED` | The ContainerSSH Kubernetes module attempted to close the output (stdout and stderr) for writing but failed to do so. |
 | `KUBERNETES_CONFIG_ERROR` | The ContainerSSH Kubernetes module detected a configuration error. Please check your configuration. |
+| `KUBERNETES_CONSOLE_CONTAINER_NOT_FOUND` | The pod has no container to attach the SSH connection to: no container named `consoleContainerName`, or fewer containers than `consoleContainerNumber` requires. In persistent mode this is checked against the existing pod, whose containers may differ from the configured pod spec. |
 | `KUBERNETES_EXEC` | The ContainerSSH Kubernetes module is creating an execution. This may be in connection mode, or it may be the module internally using the exec mechanism to deliver a payload into the pod. |
 | `KUBERNETES_EXEC_RESIZE` | The ContainerSSH Kubernetes module is resizing the terminal window. |
 | `KUBERNETES_EXEC_RESIZE_FAILED` | The ContainerSSH Kubernetes module failed to resize the console. |
