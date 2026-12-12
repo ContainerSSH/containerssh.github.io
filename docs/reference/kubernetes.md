@@ -133,6 +133,22 @@ kubernetes:
           image: ...
 ```
 
+You can also choose the container by its name with the `consoleContainerName` option, which takes precedence over `consoleContainerNumber`:
+
+```
+kubernetes:
+  pod:
+    consoleContainerName: container2
+    spec:
+      containers:
+        - name: container1
+          image: ...
+        - name: container2
+          image: ...
+```
+
+Prefer the name when ContainerSSH does not create the pod itself (`persistent` mode): the order of the containers of an existing pod is not under its control. A mutating admission webhook may insert a container in front of the others, as a service mesh may do with its proxy.
+
 ### Mounting volumes
 
 In Kubernetes volumes of various types can be mounted into pods. This is done as follows:
@@ -199,6 +215,7 @@ Apart from the `metadata` and `spec` options ContainerSSH has the following opti
 | Name | Type | Description |
 |------|------|-------------|
 | `consoleContainerNumber` | `uint` | Specifies the number of the container to attach to. Defaults to the first container. |
+| `consoleContainerName` | `string` | Specifies the name of the container to attach to. Takes precedence over `consoleContainerNumber`. In `persistent` mode without `createMissingPods` it is looked up in the existing pod; otherwise it must be in the pod spec. |
 | `mode` | `string` | Specify `connection` to launch one pod per SSH connection, `session` to run one pod per SSH session (multiple pods per connection), or `persistent` to exec into an already running pod. In connection mode the container is started with the `idleCommand` as the first program and every session is launched similar to how `kubectl exec` runs programs. In session mode the command is launched directly. In persistent mode the pod must already exist (or be auto-created with `createMissingPods`). |
 | `createMissingPods` | `bool` | When set to `true` in `persistent` mode, ContainerSSH will automatically create a pod if no existing pod is found. Defaults to `false`. Only valid in `persistent` mode. |
 | `idleCommand` | `[]string` | Specifies the command to run as the first process in the container in `connection` mode (also required in `persistent` mode when `createMissingPods` is enabled). Parameters must be provided as separate items in the array. Has no effect in `session` mode. |
@@ -236,6 +253,7 @@ kubernetes:
 In persistent mode:
 
 - ContainerSSH looks up the pod by `metadata.name` and `metadata.namespace` and creates an exec session inside it, similar to `kubectl exec`.
+- The session goes into the container named `consoleContainerName`, or the container number `consoleContainerNumber` of the existing pod. If the pod has no such container, the session fails with `KUBERNETES_CONSOLE_CONTAINER_NOT_FOUND`.
 - The pod is **not removed** when the SSH session ends — it persists for future connections.
 - Files from the authentication metadata (e.g. Kerberos credential caches) are automatically written into the container on connection.
 
